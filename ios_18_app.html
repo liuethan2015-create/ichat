@@ -1,0 +1,1608 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>iChat · iOS 18 簡潔聊天</title>
+  <!-- 網頁圖示 Favicon 與 Apple Touch Icon (向量修飾版雙層對話泡泡) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3Cmask id='gap'%3E%3Crect width='128' height='128' fill='white'/%3E%3Cpath d='M16 32c0-11 9-20 20-20h52c11 0 20 9 20 20v36c0 11-9 20-20 20H46L26 105c-4 3-10 0-10-5V32z' fill='black' stroke='black' stroke-width='10' stroke-linejoin='round'/%3E%3C/mask%3E%3C/defs%3E%3Cpath mask='url(%23gap)' d='M36 52c0-9 7-16 16-16h44c9 0 16 7 16 16v34c0 9-7 16-16 16H94l14 13c3 3 0 8-4 7L84 102H52c-9 0-16-7-16-16V52z' fill='%2364B5F6'/%3E%3Cpath d='M16 32c0-11 9-20 20-20h52c11 0 20 9 20 20v36c0 11-9 20-20 20H46L26 105c-4 3-10 0-10-5V32z' fill='%231E90FF'/%3E%3Crect x='34' y='34' width='52' height='9' rx='4.5' fill='%23FFFFFF'/%3E%3Crect x='34' y='52' width='38' height='9' rx='4.5' fill='%23FFFFFF'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%23FFFFFF'/%3E%3Cdefs%3E%3Cmask id='gap2'%3E%3Crect width='128' height='128' fill='white'/%3E%3Cpath d='M22 36c0-10 8-18 18-18h44c10 0 18 8 18 18v32c0 10-8 18-18 18H48L31 100c-3.5 2.5-9 0-9-4.5V36z' fill='black' stroke='black' stroke-width='9' stroke-linejoin='round'/%3E%3C/mask%3E%3C/defs%3E%3Cpath mask='url(%23gap2)' d='M40 54c0-8 6.5-14.5 14.5-14.5h37c8 0 14.5 6.5 14.5 14.5v30c0 8-6.5 14.5-14.5 14.5H89l12 11c2.5 2.5 0 7-3.5 6L80 98.5H54.5C46.5 98.5 40 92 40 84V54z' fill='%2364B5F6'/%3E%3Cpath d='M22 36c0-10 8-18 18-18h44c10 0 18 8 18 18v32c0 10-8 18-18 18H48L31 100c-3.5 2.5-9 0-9-4.5V36z' fill='%231E90FF'/%3E%3Crect x='38' y='37' width='44' height='8' rx='4' fill='%23FFFFFF'/%3E%3Crect x='38' y='53' width='32' height='8' rx='4' fill='%23FFFFFF'/%3E%3C/svg%3E" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            ios: {
+              blue: '#007AFF',
+              blueDark: '#0A84FF',
+              green: '#34C759',
+              red: '#FF3B30',
+              grayBg: '#F2F2F7',
+              grayCard: '#FFFFFF',
+              bubbleGray: '#E9E9EB',
+              darkBg: '#000000',
+              darkCard: '#1C1C1E',
+              darkElevated: '#2C2C2E',
+              darkBubbleGray: '#262629',
+              separator: 'rgba(60, 60, 67, 0.16)',
+              darkSeparator: 'rgba(84, 84, 88, 0.45)',
+            }
+          },
+          fontFamily: {
+            ios: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro Text"', '"SF Pro Display"', '"PingFang TC"', '"Noto Sans TC"', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    html, body {
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang TC", "Noto Sans TC", sans-serif;
+      overscroll-behavior-y: none;
+    }
+    /* iOS 18 Glassmorphism */
+    .ios-glass {
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+    }
+    .dark .ios-glass {
+      background: rgba(28, 28, 30, 0.78);
+    }
+    .ios-hairline-b {
+      border-bottom: 0.5px solid rgba(60, 60, 67, 0.18);
+    }
+    .dark .ios-hairline-b {
+      border-bottom: 0.5px solid rgba(84, 84, 88, 0.48);
+    }
+    .ios-hairline-t {
+      border-top: 0.5px solid rgba(60, 60, 67, 0.18);
+    }
+    .dark .ios-hairline-t {
+      border-top: 0.5px solid rgba(84, 84, 88, 0.48);
+    }
+    .ios-hairline-r {
+      border-right: 0.5px solid rgba(60, 60, 67, 0.18);
+    }
+    .dark .ios-hairline-r {
+      border-right: 0.5px solid rgba(84, 84, 88, 0.48);
+    }
+    /* Hide scrollbar cleanly */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    /* Message bubble tails & animations */
+    @keyframes popIn {
+      0% { opacity: 0; transform: translateY(6px) scale(0.97); }
+      100% { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .msg-anim {
+      animation: popIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes fadeOverlay {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    .modal-fade {
+      animation: fadeOverlay 0.18s ease-out forwards;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .sheet-up {
+      animation: slideUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    /* Subtle background pattern for auth */
+    .auth-bg {
+      background:
+        radial-gradient(circle at 15% 20%, rgba(0, 122, 255, 0.16), transparent 42%),
+        radial-gradient(circle at 85% 15%, rgba(88, 86, 214, 0.14), transparent 40%),
+        radial-gradient(circle at 50% 88%, rgba(52, 199, 89, 0.12), transparent 42%),
+        #F2F2F7;
+    }
+    .dark .auth-bg {
+      background:
+        radial-gradient(circle at 15% 20%, rgba(10, 132, 255, 0.22), transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(94, 92, 230, 0.18), transparent 42%),
+        radial-gradient(circle at 50% 88%, rgba(48, 209, 88, 0.12), transparent 42%),
+        #000000;
+    }
+  </style>
+</head>
+<body class="bg-ios-grayBg dark:bg-ios-darkBg text-gray-900 dark:text-gray-100 antialiased overflow-hidden">
+
+  <!-- Toast 訊息提示框 (取代 alert) -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] pointer-events-none opacity-0 transition-all duration-300 transform -translate-y-2">
+    <div id="toastContent" class="ios-glass px-4 py-2.5 rounded-full shadow-lg border border-black/5 dark:border-white/10 text-sm font-medium flex items-center gap-2">
+      <span id="toastIcon"></span>
+      <span id="toastMsg"></span>
+    </div>
+  </div>
+
+  <!-- 圖片放大檢視 Lightbox -->
+  <div id="lightbox" class="fixed inset-0 z-[90] hidden bg-black/90 backdrop-blur-md flex items-center justify-center p-4 modal-fade" onclick="closeLightbox()">
+    <button class="absolute top-5 right-5 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-xl transition" onclick="closeLightbox()">✕</button>
+    <img id="lightboxImg" src="" alt="預覽圖片" class="max-w-full max-h-[88vh] rounded-2xl shadow-2xl object-contain" onclick="event.stopPropagation()" />
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 1. 認證畫面（登入 / 註冊） -->
+  <!-- ========================================================= -->
+  <div id="authScreen" class="fixed inset-0 z-40 auth-bg flex flex-col items-center justify-center p-4 overflow-y-auto">
+    <div class="w-full max-w-[420px] my-auto">
+      <!-- App Logo & 標題 -->
+      <div class="text-center mb-6">
+        <div class="w-20 h-20 mx-auto mb-3 rounded-[24px] bg-white dark:bg-[#1C1C1E] shadow-lg shadow-blue-500/15 border border-black/[0.04] dark:border-white/10 flex items-center justify-center p-2.5">
+          <svg class="w-full h-full" viewBox="0 0 128 128" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="iChat Logo">
+            <defs>
+              <mask id="logo-bubble-gap">
+                <rect width="128" height="128" fill="white" />
+                <path d="M16 32c0-11 9-20 20-20h52c11 0 20 9 20 20v36c0 11-9 20-20 20H46L26 105c-4 3-10 0-10-5V32z" fill="black" stroke="black" stroke-width="10" stroke-linejoin="round" />
+              </mask>
+            </defs>
+            <!-- 後方淺藍對話泡泡（尾端朝右下） -->
+            <path mask="url(#logo-bubble-gap)" d="M36 52c0-9 7-16 16-16h44c9 0 16 7 16 16v34c0 9-7 16-16 16H94l14 13c3 3 0 8-4 7L84 102H52c-9 0-16-7-16-16V52z" fill="#64B5F6" />
+            <!-- 前方亮藍對話泡泡（尾端朝左下） -->
+            <path d="M16 32c0-11 9-20 20-20h52c11 0 20 9 20 20v36c0 11-9 20-20 20H46L26 105c-4 3-10 0-10-5V32z" fill="#1E90FF" />
+            <!-- 兩條圓角白色橫線 -->
+            <rect x="34" y="34" width="52" height="9" rx="4.5" fill="#FFFFFF" />
+            <rect x="34" y="52" width="38" height="9" rx="4.5" fill="#FFFFFF" />
+          </svg>
+        </div>
+        <h1 class="text-2xl font-bold tracking-tight">iChat</h1>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1">簡潔、安全的本機即時通訊體驗</p>
+      </div>
+
+      <!-- 毛玻璃主卡片 -->
+      <div class="ios-glass rounded-[28px] shadow-xl border border-white/60 dark:border-white/10 p-5 sm:p-6">
+        <!-- 分頁切換 (iOS Segmented Control) -->
+        <div class="grid grid-cols-2 p-1 rounded-[14px] bg-black/[0.06] dark:bg-white/[0.1] mb-5">
+          <button id="tabLoginBtn" onclick="switchAuthTab('login')" class="py-2 rounded-[10px] text-sm font-semibold transition-all bg-white dark:bg-[#3A3A3C] shadow-sm text-gray-900 dark:text-white">
+            登入
+          </button>
+          <button id="tabRegisterBtn" onclick="switchAuthTab('register')" class="py-2 rounded-[10px] text-sm font-semibold transition-all text-gray-500 dark:text-gray-400">
+            註冊帳號
+          </button>
+        </div>
+
+        <!-- 錯誤提示 -->
+        <div id="authError" class="hidden mb-4 px-3.5 py-2.5 rounded-2xl bg-red-500/10 border border-red-500/20 text-ios-red text-xs font-medium flex items-center gap-2">
+          <span>⚠️</span>
+          <span id="authErrorText"></span>
+        </div>
+
+        <!-- 登入表單 -->
+        <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-3.5">
+          <div>
+            <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5 ml-1">ID 碼（8 碼英數大寫）</label>
+            <input id="loginIdInput" type="text" placeholder="例如：A7K9M2X4" maxlength="12" autocomplete="off"
+              class="w-full px-4 py-3 rounded-2xl bg-white/80 dark:bg-black/40 border border-black/10 dark:border-white/10 text-base uppercase tracking-wider font-mono focus:outline-none focus:ring-2 focus:ring-ios-blue transition" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5 ml-1">密碼</label>
+            <input id="loginPwdInput" type="password" placeholder="輸入密碼"
+              class="w-full px-4 py-3 rounded-2xl bg-white/80 dark:bg-black/40 border border-black/10 dark:border-white/10 text-base focus:outline-none focus:ring-2 focus:ring-ios-blue transition" />
+          </div>
+          <button type="submit" class="w-full py-3.5 mt-1 rounded-2xl bg-ios-blue hover:bg-blue-600 active:scale-[0.98] text-white font-semibold text-base shadow-md shadow-blue-500/25 transition">
+            進入聊天室
+          </button>
+        </form>
+
+        <!-- 註冊表單 -->
+        <form id="registerForm" onsubmit="handleRegister(event)" class="hidden space-y-3.5">
+          <div class="p-3.5 rounded-2xl bg-ios-blue/10 dark:bg-ios-blueDark/15 border border-ios-blue/20">
+            <div class="flex items-center justify-between mb-1">
+              <span class="text-xs font-medium text-ios-blue dark:text-blue-400">您的專屬 ID 碼</span>
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="regenerateAuthId()" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white/80 dark:bg-white/10 hover:bg-white text-gray-700 dark:text-gray-200 transition">
+                  重新產生
+                </button>
+                <button type="button" onclick="copyText(document.getElementById('regGeneratedId').textContent, '已複製 ID 碼')" class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-ios-blue text-white hover:bg-blue-600 transition">
+                  複製
+                </button>
+              </div>
+            </div>
+            <div id="regGeneratedId" class="text-2xl font-mono font-bold tracking-[0.18em] text-gray-900 dark:text-white select-all py-1"></div>
+            <p class="text-[11px] text-gray-600 dark:text-gray-400 mt-0.5">
+              請務必記下此 ID 碼，未來登入與加好友皆須使用。
+            </p>
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5 ml-1">暱稱</label>
+            <input id="regNameInput" type="text" placeholder="輸入你的顯示名稱" maxlength="20"
+              class="w-full px-4 py-3 rounded-2xl bg-white/80 dark:bg-black/40 border border-black/10 dark:border-white/10 text-base focus:outline-none focus:ring-2 focus:ring-ios-blue transition" />
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5 ml-1">密碼</label>
+              <input id="regPwdInput" type="password" placeholder="至少 4 碼"
+                class="w-full px-4 py-3 rounded-2xl bg-white/80 dark:bg-black/40 border border-black/10 dark:border-white/10 text-base focus:outline-none focus:ring-2 focus:ring-ios-blue transition" />
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-gray-500 dark:text-gray-400 mb-1.5 ml-1">確認密碼</label>
+              <input id="regPwdConfirmInput" type="password" placeholder="再次輸入密碼"
+                class="w-full px-4 py-3 rounded-2xl bg-white/80 dark:bg-black/40 border border-black/10 dark:border-white/10 text-base focus:outline-none focus:ring-2 focus:ring-ios-blue transition" />
+            </div>
+          </div>
+          <button type="submit" class="w-full py-3.5 mt-1 rounded-2xl bg-ios-blue hover:bg-blue-600 active:scale-[0.98] text-white font-semibold text-base shadow-md shadow-blue-500/25 transition">
+            建立帳號並登入
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 2. 主應用程式畫面（分割檢視：桌面並排 / 手機切換） -->
+  <!-- ========================================================= -->
+  <div id="appScreen" class="hidden h-full w-full flex bg-ios-grayBg dark:bg-ios-darkBg">
+
+    <!-- 左側欄位：導覽與清單 -->
+    <aside id="sidebarPanel" class="w-full md:w-[340px] lg:w-[380px] flex-shrink-0 h-full flex flex-col bg-white dark:bg-ios-darkCard ios-hairline-r relative z-20">
+      <!-- 頂部毛玻璃導覽列 -->
+      <header class="ios-glass ios-hairline-b px-4 pt-4 pb-3 sticky top-0 z-10">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button onclick="switchMainTab('settings')" class="flex-shrink-0 rounded-full ring-2 ring-transparent hover:ring-ios-blue/40 transition" title="個人檔案與設定">
+              <div id="headerMyAvatar" class="w-9 h-9 rounded-full overflow-hidden flex items-center justify-center text-base font-bold"></div>
+            </button>
+            <h1 id="sidebarTitle" class="text-2xl font-bold tracking-tight truncate">聊天</h1>
+          </div>
+          <div id="sidebarHeaderActions" class="flex items-center gap-1.5">
+            <button onclick="openAddFriendModal()" title="新增好友" class="w-9 h-9 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-ios-blue flex items-center justify-center transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
+              </svg>
+            </button>
+            <button onclick="openCreateGroupModal()" title="建立群組" class="w-9 h-9 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-ios-blue flex items-center justify-center transition">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+        <!-- 搜尋列（聊天分頁顯示） -->
+        <div id="searchBarWrap" class="mt-3">
+          <div class="relative">
+            <svg class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M10 18a8 8 0 100-16 8 8 0 000 16z"/>
+            </svg>
+            <input id="chatSearchInput" type="text" oninput="renderChatList()" placeholder="搜尋好友或群組..."
+              class="w-full pl-9 pr-3 py-1.5 rounded-xl bg-black/[0.06] dark:bg-white/[0.1] text-sm placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-ios-blue/40" />
+          </div>
+        </div>
+      </header>
+
+      <!-- 左側主內容滾動區 -->
+      <div class="flex-1 overflow-y-auto no-scrollbar pb-2">
+        <!-- 分頁 1：聊天清單 -->
+        <div id="tabChats" class="divide-y divide-black/[0.05] dark:divide-white/[0.06]"></div>
+
+        <!-- 分頁 2：邀請與好友 -->
+        <div id="tabInvites" class="hidden p-4 space-y-5">
+          <!-- 快速操作卡片 -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <button onclick="openAddFriendModal()" class="p-3.5 rounded-2xl bg-ios-blue/10 dark:bg-ios-blueDark/15 text-ios-blue dark:text-blue-400 font-semibold text-sm flex flex-col items-center gap-1.5 hover:bg-ios-blue/15 transition">
+              <span class="text-xl">➕</span>
+              <span>輸入 ID 加好友</span>
+            </button>
+            <button onclick="openCreateGroupModal()" class="p-3.5 rounded-2xl bg-purple-500/10 text-purple-600 dark:text-purple-400 font-semibold text-sm flex flex-col items-center gap-1.5 hover:bg-purple-500/15 transition">
+              <span class="text-xl">👥</span>
+              <span>建立新群組</span>
+            </button>
+          </div>
+
+          <!-- 收到的邀請 -->
+          <section>
+            <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2 ml-1">收到的邀請</h3>
+            <div id="incomingInvitesList" class="space-y-2"></div>
+          </section>
+
+          <!-- 已送出等待接受 -->
+          <section>
+            <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2 ml-1">已送出（等待對方接受）</h3>
+            <div id="outgoingInvitesList" class="space-y-2"></div>
+          </section>
+
+          <!-- 已加入的好友名單 -->
+          <section>
+            <h3 class="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider mb-2 ml-1">我的好友</h3>
+            <div id="friendsList" class="space-y-2"></div>
+          </section>
+        </div>
+
+        <!-- 分頁 3：設定與個人檔案 -->
+        <div id="tabSettings" class="hidden p-4 space-y-5">
+          <!-- 個人檔案卡片 -->
+          <div class="rounded-3xl bg-ios-grayBg dark:bg-ios-darkElevated p-5 text-center">
+            <div class="relative inline-block">
+              <div id="settingsAvatarPreview" class="w-24 h-24 rounded-full overflow-hidden mx-auto flex items-center justify-center text-4xl shadow-md"></div>
+              <button onclick="openAvatarModal()" class="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-ios-blue text-white shadow-md flex items-center justify-center text-sm hover:bg-blue-600 transition" title="更換頭像">
+                ✎
+              </button>
+            </div>
+            <h2 id="settingsDisplayName" class="text-xl font-bold mt-3"></h2>
+            <div class="inline-flex items-center gap-2 mt-2 px-3 py-1 rounded-full bg-white dark:bg-black/30 border border-black/5 dark:border-white/10">
+              <span class="text-xs text-gray-500">ID:</span>
+              <span id="settingsMyId" class="font-mono text-sm font-bold tracking-wider"></span>
+              <button onclick="copyMyId()" class="text-xs font-semibold text-ios-blue hover:underline">複製</button>
+            </div>
+          </div>
+
+          <!-- 編輯暱稱 -->
+          <div class="rounded-2xl bg-ios-grayBg dark:bg-ios-darkElevated p-4 space-y-3">
+            <label class="block text-xs font-semibold text-gray-500 dark:text-gray-400">修改暱稱</label>
+            <div class="flex gap-2">
+              <input id="editNicknameInput" type="text" maxlength="20" class="flex-1 px-3.5 py-2.5 rounded-xl bg-white dark:bg-black/40 border border-black/10 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-ios-blue" />
+              <button onclick="saveNickname()" class="px-4 py-2.5 rounded-xl bg-ios-blue text-white text-sm font-semibold hover:bg-blue-600 transition">儲存</button>
+            </div>
+          </div>
+
+          <!-- 功能列表 -->
+          <div class="rounded-2xl bg-ios-grayBg dark:bg-ios-darkElevated overflow-hidden divide-y divide-black/[0.06] dark:divide-white/[0.08]">
+            <button onclick="openAvatarModal()" class="w-full px-4 py-3.5 flex items-center justify-between text-sm font-medium hover:bg-black/[0.03] dark:hover:bg-white/[0.05] transition">
+              <span class="flex items-center gap-3"><span>🎨</span>自訂頭像（圖片 / Emoji）</span>
+              <span class="text-gray-400">›</span>
+            </button>
+            <button onclick="toggleDarkMode()" class="w-full px-4 py-3.5 flex items-center justify-between text-sm font-medium hover:bg-black/[0.03] dark:hover:bg-white/[0.05] transition">
+              <span class="flex items-center gap-3"><span>🌓</span>深色模式</span>
+              <span id="darkModeLabel" class="text-xs font-semibold text-ios-blue">關閉</span>
+            </button>
+          </div>
+
+          <!-- 登出 -->
+          <button onclick="handleLogout()" class="w-full py-3.5 rounded-2xl bg-red-500/10 hover:bg-red-500/15 text-ios-red font-semibold text-sm transition">
+            登出目前帳號
+          </button>
+        </div>
+      </div>
+
+      <!-- 底部 iOS 毛玻璃導覽列 -->
+      <nav class="ios-glass ios-hairline-t grid grid-cols-3 py-2 px-1 flex-shrink-0">
+        <button id="navChats" onclick="switchMainTab('chats')" class="flex flex-col items-center justify-center gap-0.5 py-1 text-ios-blue transition">
+          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 2C6.48 2 2 5.92 2 10.75c0 2.74 1.44 5.19 3.7 6.8-.16 1.15-.6 2.38-1.35 3.36-.18.23-.01.57.28.54 1.88-.18 3.63-.86 4.94-1.69.78.18 1.6.28 2.43.28 5.52 0 10-3.92 10-8.75S17.52 2 12 2z"/>
+          </svg>
+          <span class="text-[11px] font-medium">聊天</span>
+        </button>
+        <button id="navInvites" onclick="switchMainTab('invites')" class="relative flex flex-col items-center justify-center gap-0.5 py-1 text-gray-500 dark:text-gray-400 transition">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+          </svg>
+          <span id="inviteBadge" class="hidden absolute top-0.5 right-[28%] min-w-[18px] h-[18px] px-1 rounded-full bg-ios-red text-white text-[10px] font-bold flex items-center justify-center">0</span>
+          <span class="text-[11px] font-medium">邀請 / 好友</span>
+        </button>
+        <button id="navSettings" onclick="switchMainTab('settings')" class="flex flex-col items-center justify-center gap-0.5 py-1 text-gray-500 dark:text-gray-400 transition">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          <span class="text-[11px] font-medium">設定</span>
+        </button>
+      </nav>
+    </aside>
+
+    <!-- 右側欄位：聊天室主視窗 -->
+    <main id="chatRoomPanel" class="hidden md:flex flex-1 h-full flex-col bg-white dark:bg-ios-darkBg relative z-30">
+      <!-- 未選擇對話時的空白狀態 -->
+      <div id="emptyChatState" class="flex-1 flex flex-col items-center justify-center p-8 text-center">
+        <div class="w-20 h-20 rounded-[26px] bg-ios-grayBg dark:bg-ios-darkCard flex items-center justify-center text-4xl mb-4">💬</div>
+        <h2 class="text-lg font-semibold">選擇一個對話開始聊天</h2>
+        <p class="text-sm text-gray-500 dark:text-gray-400 mt-1 max-w-xs">
+          你可以點擊左上角按鈕新增好友或建立群組，輸入對方 ID 碼並等待對方接受邀請。
+        </p>
+      </div>
+
+      <!-- 啟用的聊天室 -->
+      <div id="activeChatView" class="hidden h-full flex flex-col">
+        <!-- 頂部毛玻璃聊天標題列 -->
+        <header class="ios-glass ios-hairline-b px-3 sm:px-4 py-2.5 flex items-center justify-between sticky top-0 z-10">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <button onclick="closeMobileChat()" class="md:hidden w-9 h-9 -ml-1 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-ios-blue flex items-center justify-center">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/>
+              </svg>
+            </button>
+            <div id="chatHeaderAvatar" class="w-10 h-10 rounded-full overflow-hidden flex items-center justify-center text-lg font-bold flex-shrink-0"></div>
+            <div class="min-w-0">
+              <h2 id="chatHeaderTitle" class="text-[16px] font-semibold leading-tight truncate"></h2>
+              <p id="chatHeaderSubtitle" class="text-xs text-gray-500 dark:text-gray-400 truncate"></p>
+            </div>
+          </div>
+          <button onclick="showChatInfo()" class="w-9 h-9 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-ios-blue flex items-center justify-center flex-shrink-0" title="聊天室資訊">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+            </svg>
+          </button>
+        </header>
+
+        <!-- 訊息滾動區 -->
+        <div id="messagesContainer" class="flex-1 overflow-y-auto px-3 sm:px-5 py-4 space-y-2.5 bg-ios-grayBg/50 dark:bg-black"></div>
+
+        <!-- Emoji 選擇面板 -->
+        <div id="emojiPicker" class="hidden ios-glass ios-hairline-t px-3 py-2.5">
+          <div class="grid grid-cols-8 sm:grid-cols-10 gap-1.5 text-2xl max-h-40 overflow-y-auto no-scrollbar" id="emojiGrid"></div>
+        </div>
+
+        <!-- 底部輸入列 -->
+        <footer class="ios-glass ios-hairline-t px-2.5 sm:px-4 py-2.5">
+          <div class="flex items-end gap-2">
+            <!-- 多媒體按鈕區 -->
+            <div class="flex items-center gap-0.5 pb-0.5">
+              <button type="button" onclick="toggleEmojiPicker()" class="w-9 h-9 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-gray-600 dark:text-gray-300 flex items-center justify-center text-xl transition" title="表情符號">
+                😊
+              </button>
+              <label class="w-9 h-9 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-ios-blue flex items-center justify-center cursor-pointer transition" title="相簿圖片">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                <input type="file" accept="image/*" class="hidden" onchange="handleImageUpload(event)" />
+              </label>
+              <button type="button" onclick="openVideoModal()" class="w-9 h-9 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-ios-blue flex items-center justify-center transition" title="傳送影片">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                </svg>
+              </button>
+              <button type="button" onclick="openLinkModal()" class="w-9 h-9 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-ios-blue flex items-center justify-center transition" title="附加連結">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/>
+                </svg>
+              </button>
+            </div>
+
+            <!-- 文字輸入框 -->
+            <div class="flex-1">
+              <textarea id="messageInput" rows="1" placeholder="iMessage 訊息..."
+                onkeydown="handleMsgKeydown(event)"
+                oninput="autoResizeTextarea(this)"
+                class="w-full max-h-28 px-4 py-2 rounded-[20px] bg-white dark:bg-ios-darkElevated border border-black/10 dark:border-white/15 text-[15px] leading-snug resize-none focus:outline-none focus:ring-2 focus:ring-ios-blue/50"></textarea>
+            </div>
+
+            <!-- 傳送按鈕 -->
+            <button type="button" onclick="sendTextMessage()" class="w-9 h-9 mb-0.5 rounded-full bg-ios-blue hover:bg-blue-600 active:scale-90 text-white flex items-center justify-center flex-shrink-0 shadow-sm transition" title="傳送">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 10l7-7m0 0l7 7m-7-7v18"/>
+              </svg>
+            </button>
+          </div>
+        </footer>
+      </div>
+    </main>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 3. 彈窗 Modals (新增好友 / 建立群組 / 頭像 / 影片 / 連結 / 資訊) -->
+  <!-- ========================================================= -->
+
+  <!-- 新增好友 Modal -->
+  <div id="addFriendModal" class="fixed inset-0 z-50 hidden bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 modal-fade" onclick="closeModal('addFriendModal')">
+    <div class="w-full max-w-sm ios-glass rounded-[28px] p-5 shadow-2xl border border-white/50 dark:border-white/10 sheet-up" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold">新增好友</h3>
+        <button onclick="closeModal('addFriendModal')" class="w-8 h-8 rounded-full bg-black/5 dark:bg-white/10 flex items-center justify-center text-sm">✕</button>
+      </div>
+      <p class="text-xs text-gray-500 dark:text-gray-400 mb-3">
+        請輸入對方的 8 碼專屬 ID 碼送出好友邀請，待對方接受後即可開始聊天。
+      </p>
+      <input id="friendIdInput" type="text" placeholder="輸入對方的 8 碼 ID 碼" maxlength="12"
+        class="w-full px-4 py-3 rounded-2xl bg-white dark:bg-black/40 border border-black/10 dark:border-white/10 font-mono uppercase tracking-wider text-base focus:outline-none focus:ring-2 focus:ring-ios-blue mb-3" />
+      <div class="flex gap-2">
+        <button onclick="closeModal('addFriendModal')" class="flex-1 py-3 rounded-2xl bg-black/5 dark:bg-white/10 text-sm font-semibold">取消</button>
+        <button onclick="sendFriendRequest()" class="flex-1 py-3 rounded-2xl bg-ios-blue text-white text-sm font-semibold hover:bg-blue-600 transition">送出邀請</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 建立群組 Modal -->
+  <div id="createGroupModal" class="fixed inset-0 z-50 hidden bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 modal-fade" onclick="closeModal('createGroupModal')">
+    <div class="w-full max-w-md ios-glass rounded-[28px] p-5 shadow-2xl border border-white/50 dark:border-white/10 sheet-up" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold">建立群組聊天</h3>
+        <button onclick="closeModal('createGroupModal')" class="w-8 h-8 rounded-full bg-black/5 dark:bg-white/10 flex items-center justify-center text-sm">✕</button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-gray-500 mb-1 ml-1">群組名稱</label>
+          <input id="groupNameInput" type="text" placeholder="例如：週末旅遊小隊" maxlength="24"
+            class="w-full px-4 py-2.5 rounded-2xl bg-white dark:bg-black/40 border border-black/10 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-ios-blue" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gray-500 mb-1 ml-1">逐一輸入受邀者 ID 碼</label>
+          <div class="flex gap-2">
+            <input id="groupMemberIdInput" type="text" placeholder="輸入受邀者的 8 碼 ID 碼" maxlength="12"
+              class="flex-1 px-4 py-2.5 rounded-2xl bg-white dark:bg-black/40 border border-black/10 dark:border-white/10 font-mono uppercase text-sm focus:outline-none focus:ring-2 focus:ring-ios-blue" />
+            <button type="button" onclick="addGroupMemberTag()" class="px-4 py-2.5 rounded-2xl bg-ios-blue/15 text-ios-blue font-semibold text-sm hover:bg-ios-blue/25 transition">加入</button>
+          </div>
+        </div>
+        <!-- 已新增的 ID 標籤 -->
+        <div id="groupMemberTags" class="flex flex-wrap gap-2 min-h-[36px] p-2 rounded-2xl bg-black/[0.04] dark:bg-white/[0.06]"></div>
+        <p class="text-[11px] text-gray-500 dark:text-gray-400">
+          送出後，各受邀成員會收到群組邀請，待對方接受後即正式加入群組。
+        </p>
+        <div class="flex gap-2 pt-1">
+          <button onclick="closeModal('createGroupModal')" class="flex-1 py-3 rounded-2xl bg-black/5 dark:bg-white/10 text-sm font-semibold">取消</button>
+          <button onclick="createGroup()" class="flex-1 py-3 rounded-2xl bg-ios-blue text-white text-sm font-semibold hover:bg-blue-600 transition">建立並發送邀請</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 自訂頭像 Modal -->
+  <div id="avatarModal" class="fixed inset-0 z-50 hidden bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 modal-fade" onclick="closeModal('avatarModal')">
+    <div class="w-full max-w-sm ios-glass rounded-[28px] p-5 shadow-2xl border border-white/50 dark:border-white/10 sheet-up" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold">自訂個人頭像</h3>
+        <button onclick="closeModal('avatarModal')" class="w-8 h-8 rounded-full bg-black/5 dark:bg-white/10 flex items-center justify-center text-sm">✕</button>
+      </div>
+      <!-- 上傳本機圖片 -->
+      <label class="w-full py-3 mb-4 rounded-2xl bg-ios-blue/10 hover:bg-ios-blue/15 text-ios-blue font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer transition">
+        <span>📷 從相簿上傳圖片</span>
+        <input type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)" />
+      </label>
+      <!-- 預設 Emoji 頭像 -->
+      <p class="text-xs font-medium text-gray-500 mb-2 ml-1">或選擇預設 Emoji 頭像</p>
+      <div id="presetAvatarGrid" class="grid grid-cols-4 gap-2.5"></div>
+    </div>
+  </div>
+
+  <!-- 傳送影片 Modal -->
+  <div id="videoModal" class="fixed inset-0 z-50 hidden bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 modal-fade" onclick="closeModal('videoModal')">
+    <div class="w-full max-w-sm ios-glass rounded-[28px] p-5 shadow-2xl border border-white/50 dark:border-white/10 sheet-up" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold">傳送影片</h3>
+        <button onclick="closeModal('videoModal')" class="w-8 h-8 rounded-full bg-black/5 dark:bg-white/10 flex items-center justify-center text-sm">✕</button>
+      </div>
+      <label class="w-full py-3 mb-3 rounded-2xl bg-ios-blue/10 hover:bg-ios-blue/15 text-ios-blue font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer transition">
+        <span>🎥 選擇本機影片檔案</span>
+        <input type="file" accept="video/*" class="hidden" onchange="handleVideoUpload(event)" />
+      </label>
+      <p class="text-xs text-center text-gray-400 my-2">或填入 MP4 影片連結</p>
+      <input id="videoUrlInput" type="url" placeholder="https://example.com/video.mp4"
+        class="w-full px-4 py-2.5 rounded-2xl bg-white dark:bg-black/40 border border-black/10 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-ios-blue mb-3" />
+      <button onclick="sendVideoUrl()" class="w-full py-3 rounded-2xl bg-ios-blue text-white text-sm font-semibold hover:bg-blue-600 transition">傳送影片連結</button>
+    </div>
+  </div>
+
+  <!-- 附加連結 Modal -->
+  <div id="linkModal" class="fixed inset-0 z-50 hidden bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 modal-fade" onclick="closeModal('linkModal')">
+    <div class="w-full max-w-sm ios-glass rounded-[28px] p-5 shadow-2xl border border-white/50 dark:border-white/10 sheet-up" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold">附加連結卡片</h3>
+        <button onclick="closeModal('linkModal')" class="w-8 h-8 rounded-full bg-black/5 dark:bg-white/10 flex items-center justify-center text-sm">✕</button>
+      </div>
+      <div class="space-y-3">
+        <input id="linkTitleInput" type="text" placeholder="連結標題（選填）"
+          class="w-full px-4 py-2.5 rounded-2xl bg-white dark:bg-black/40 border border-black/10 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-ios-blue" />
+        <input id="linkUrlInput" type="url" placeholder="https://..."
+          class="w-full px-4 py-2.5 rounded-2xl bg-white dark:bg-black/40 border border-black/10 dark:border-white/10 text-sm focus:outline-none focus:ring-2 focus:ring-ios-blue" />
+        <button onclick="sendLinkMessage()" class="w-full py-3 rounded-2xl bg-ios-blue text-white text-sm font-semibold hover:bg-blue-600 transition">傳送連結</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 聊天室資訊 Modal -->
+  <div id="chatInfoModal" class="fixed inset-0 z-50 hidden bg-black/40 backdrop-blur-sm flex items-center justify-center p-4 modal-fade" onclick="closeModal('chatInfoModal')">
+    <div class="w-full max-w-sm ios-glass rounded-[28px] p-5 shadow-2xl border border-white/50 dark:border-white/10 sheet-up" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between mb-4">
+        <h3 class="text-lg font-bold">對話資訊</h3>
+        <button onclick="closeModal('chatInfoModal')" class="w-8 h-8 rounded-full bg-black/5 dark:bg-white/10 flex items-center justify-center text-sm">✕</button>
+      </div>
+      <div id="chatInfoBody" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- 4. JavaScript 核心邏輯與 localStorage 持久化 -->
+  <!-- ========================================================= -->
+  <script>
+    const STORAGE_KEY = 'ios18_ichat_db_v1';
+    const SESSION_KEY = 'ios18_ichat_session_v1';
+    const THEME_KEY   = 'ios18_ichat_theme_v1';
+
+    const PRESET_AVATARS = [
+      { emoji: '😎', bg: '#007AFF' },
+      { emoji: '🌸', bg: '#FF2D55' },
+      { emoji: '🚀', bg: '#5856D6' },
+      { emoji: '🍀', bg: '#34C759' },
+      { emoji: '🐱', bg: '#FF9500' },
+      { emoji: '🎧', bg: '#AF52DE' },
+      { emoji: '🌊', bg: '#32ADE6' },
+      { emoji: '🔥', bg: '#FF3B30' }
+    ];
+
+    const EMOJIS = [
+      '😀','😂','🥰','😍','😘','😊','😎','🤩',
+      '🥳','🥺','😭','😤','🤔','🤗','🤭','😴',
+      '👍','👎','👌','✌️','🙏','👏','💪','🎉',
+      '❤️','💙','💜','💛','🔥','✨','🌈','☕'
+    ];
+
+    let db = null;
+    let currentUser = null;
+    let activeChatId = null;
+    let pendingGroupMemberIds = [];
+
+    // -----------------------------------------
+    // 初始化與資料庫管理
+    // -----------------------------------------
+    function loadDB() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        try {
+          db = JSON.parse(raw);
+          return;
+        } catch (e) {
+          console.error('資料庫解析失敗，重新建立', e);
+        }
+      }
+      // 建立空白資料庫（不含任何示範帳號或預設資料）
+      db = {
+        users: [],
+        friendRequests: [],
+        groups: [],
+        messages: {}
+      };
+      saveDB();
+    }
+
+    function saveDB() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+      } catch (e) {
+        showToast('儲存空間已滿，建議減少上傳大型圖片或影片', '⚠️');
+      }
+    }
+
+    function generateUniqueId() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let id = '';
+      do {
+        id = '';
+        for (let i = 0; i < 8; i++) {
+          id += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+      } while (db.users.some(u => u.id === id));
+      return id;
+    }
+
+    function getUser(id) {
+      return db.users.find(u => u.id === id) || null;
+    }
+
+    function dmChatId(idA, idB) {
+      return 'dm_' + [idA, idB].sort().join('_');
+    }
+
+    // -----------------------------------------
+    // 工具函式（Toast、複製、頭像渲染）
+    // -----------------------------------------
+    let toastTimer = null;
+    function showToast(msg, icon = '✓') {
+      const el = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      document.getElementById('toastIcon').textContent = icon;
+      el.classList.remove('opacity-0', '-translate-y-2');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', '-translate-y-2');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    function copyText(text, successMsg = '已複製') {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg, '📋');
+      } catch (e) {
+        showToast('複製失敗，請手動複製', '⚠️');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function copyMyId() {
+      if (currentUser) copyText(currentUser.id, `已複製 ID：${currentUser.id}`);
+    }
+
+    function renderAvatarEl(container, avatar, fallbackText = '?') {
+      if (!container) return;
+      container.innerHTML = '';
+      if (avatar && avatar.type === 'image' && avatar.value) {
+        container.style.background = '#E5E5EA';
+        const img = document.createElement('img');
+        img.src = avatar.value;
+        img.className = 'w-full h-full object-cover';
+        img.alt = fallbackText;
+        container.appendChild(img);
+      } else {
+        container.style.background = (avatar && avatar.bg) ? avatar.bg : '#007AFF';
+        container.style.color = '#FFFFFF';
+        container.textContent = (avatar && avatar.value) ? avatar.value : fallbackText.charAt(0).toUpperCase();
+      }
+    }
+
+    function formatTime(ts) {
+      const d = new Date(ts);
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `${hh}:${mm}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // -----------------------------------------
+    // 深色模式
+    // -----------------------------------------
+    function applyTheme(theme) {
+      const isDark = theme === 'dark';
+      document.documentElement.classList.toggle('dark', isDark);
+      const label = document.getElementById('darkModeLabel');
+      if (label) label.textContent = isDark ? '開啟' : '關閉';
+    }
+
+    function toggleDarkMode() {
+      const next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+      localStorage.setItem(THEME_KEY, next);
+      applyTheme(next);
+    }
+
+    // -----------------------------------------
+    // 認證流程（登入 / 註冊 / 登出）
+    // -----------------------------------------
+    function switchAuthTab(tab) {
+      const loginForm = document.getElementById('loginForm');
+      const regForm = document.getElementById('registerForm');
+      const loginBtn = document.getElementById('tabLoginBtn');
+      const regBtn = document.getElementById('tabRegisterBtn');
+      hideAuthError();
+
+      if (tab === 'login') {
+        loginForm.classList.remove('hidden');
+        regForm.classList.add('hidden');
+        loginBtn.className = 'py-2 rounded-[10px] text-sm font-semibold transition-all bg-white dark:bg-[#3A3A3C] shadow-sm text-gray-900 dark:text-white';
+        regBtn.className = 'py-2 rounded-[10px] text-sm font-semibold transition-all text-gray-500 dark:text-gray-400';
+      } else {
+        loginForm.classList.add('hidden');
+        regForm.classList.remove('hidden');
+        regBtn.className = 'py-2 rounded-[10px] text-sm font-semibold transition-all bg-white dark:bg-[#3A3A3C] shadow-sm text-gray-900 dark:text-white';
+        loginBtn.className = 'py-2 rounded-[10px] text-sm font-semibold transition-all text-gray-500 dark:text-gray-400';
+        if (!document.getElementById('regGeneratedId').textContent) {
+          regenerateAuthId();
+        }
+      }
+    }
+
+    function showAuthError(msg) {
+      document.getElementById('authErrorText').textContent = msg;
+      document.getElementById('authError').classList.remove('hidden');
+    }
+
+    function hideAuthError() {
+      document.getElementById('authError').classList.add('hidden');
+    }
+
+    function regenerateAuthId() {
+      document.getElementById('regGeneratedId').textContent = generateUniqueId();
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      hideAuthError();
+      const id = document.getElementById('regGeneratedId').textContent.trim().toUpperCase();
+      const nickname = document.getElementById('regNameInput').value.trim();
+      const pwd = document.getElementById('regPwdInput').value;
+      const pwdConfirm = document.getElementById('regPwdConfirmInput').value;
+
+      if (!nickname) return showAuthError('請輸入你的暱稱');
+      if (pwd.length < 4) return showAuthError('密碼長度至少需要 4 碼');
+      if (pwd !== pwdConfirm) return showAuthError('兩次輸入的密碼不一致');
+
+      const randomPreset = PRESET_AVATARS[Math.floor(Math.random() * PRESET_AVATARS.length)];
+      const newUser = {
+        id,
+        nickname,
+        password: pwd,
+        avatar: { type: 'emoji', value: randomPreset.emoji, bg: randomPreset.bg },
+        friends: []
+      };
+      db.users.push(newUser);
+      saveDB();
+
+      loginSuccess(newUser);
+      showToast(`註冊成功！你的 ID 是 ${id}`, '🎉');
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      hideAuthError();
+      const id = document.getElementById('loginIdInput').value.trim().toUpperCase();
+      const pwd = document.getElementById('loginPwdInput').value;
+
+      if (!id || !pwd) return showAuthError('請輸入 ID 碼與密碼');
+      const user = getUser(id);
+      if (!user) return showAuthError('找不到此 ID 碼，請確認是否輸入正確');
+      if (user.password !== pwd) return showAuthError('密碼錯誤，請重新輸入');
+
+      loginSuccess(user);
+      showToast(`歡迎回來，${user.nickname}`, '👋');
+    }
+
+    function loginSuccess(user) {
+      currentUser = user;
+      localStorage.setItem(SESSION_KEY, user.id);
+      activeChatId = null;
+      document.getElementById('authScreen').classList.add('hidden');
+      document.getElementById('appScreen').classList.remove('hidden');
+      switchMainTab('chats');
+      syncProfileUI();
+      renderAll();
+    }
+
+    function handleLogout() {
+      localStorage.removeItem(SESSION_KEY);
+      currentUser = null;
+      activeChatId = null;
+      document.getElementById('appScreen').classList.add('hidden');
+      document.getElementById('authScreen').classList.remove('hidden');
+      document.getElementById('loginPwdInput').value = '';
+      switchAuthTab('login');
+      showToast('已登出帳號', '👋');
+    }
+
+    // -----------------------------------------
+    // 主介面分頁與渲染
+    // -----------------------------------------
+    function switchMainTab(tab) {
+      const tabs = { chats: 'tabChats', invites: 'tabInvites', settings: 'tabSettings' };
+      const navs = { chats: 'navChats', invites: 'navInvites', settings: 'navSettings' };
+      const titles = { chats: '聊天', invites: '邀請與好友', settings: '設定' };
+
+      Object.keys(tabs).forEach(k => {
+        document.getElementById(tabs[k]).classList.toggle('hidden', k !== tab);
+        const navBtn = document.getElementById(navs[k]);
+        if (k === tab) {
+          navBtn.classList.add('text-ios-blue');
+          navBtn.classList.remove('text-gray-500', 'dark:text-gray-400');
+        } else {
+          navBtn.classList.remove('text-ios-blue');
+          navBtn.classList.add('text-gray-500', 'dark:text-gray-400');
+        }
+      });
+
+      document.getElementById('sidebarTitle').textContent = titles[tab];
+      document.getElementById('searchBarWrap').classList.toggle('hidden', tab !== 'chats');
+      renderAll();
+    }
+
+    function syncProfileUI() {
+      if (!currentUser) return;
+      renderAvatarEl(document.getElementById('headerMyAvatar'), currentUser.avatar, currentUser.nickname);
+      renderAvatarEl(document.getElementById('settingsAvatarPreview'), currentUser.avatar, currentUser.nickname);
+      document.getElementById('settingsDisplayName').textContent = currentUser.nickname;
+      document.getElementById('settingsMyId').textContent = currentUser.id;
+      document.getElementById('editNicknameInput').value = currentUser.nickname;
+    }
+
+    function renderAll() {
+      if (!currentUser) return;
+      syncProfileUI();
+      renderChatList();
+      renderInvitesTab();
+      updateInviteBadge();
+      if (activeChatId) renderMessages();
+    }
+
+    function updateInviteBadge() {
+      const incomingFriends = db.friendRequests.filter(r => r.to === currentUser.id && r.status === 'pending').length;
+      const incomingGroups = db.groups.filter(g => g.pendingIds.includes(currentUser.id)).length;
+      const total = incomingFriends + incomingGroups;
+      const badge = document.getElementById('inviteBadge');
+      if (total > 0) {
+        badge.textContent = total;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function getLastMessagePreview(chatId) {
+      const msgs = db.messages[chatId] || [];
+      if (msgs.length === 0) return { text: '尚無訊息', time: '' };
+      const last = msgs[msgs.length - 1];
+      let text = '';
+      if (last.type === 'text') text = last.content;
+      else if (last.type === 'image') text = '[圖片]';
+      else if (last.type === 'video') text = '[影片]';
+      else if (last.type === 'link') text = `[連結] ${last.title || last.url}`;
+      return { text, time: formatTime(last.timestamp) };
+    }
+
+    function renderChatList() {
+      const container = document.getElementById('tabChats');
+      const query = (document.getElementById('chatSearchInput').value || '').trim().toLowerCase();
+      const items = [];
+
+      // 好友對話
+      (currentUser.friends || []).forEach(fid => {
+        const friend = getUser(fid);
+        if (!friend) return;
+        const cid = dmChatId(currentUser.id, fid);
+        const last = getLastMessagePreview(cid);
+        items.push({
+          chatId: cid,
+          isGroup: false,
+          title: friend.nickname,
+          subtitle: last.text,
+          time: last.time,
+          avatar: friend.avatar
+        });
+      });
+
+      // 已加入的群組
+      db.groups.filter(g => g.memberIds.includes(currentUser.id)).forEach(g => {
+        const last = getLastMessagePreview(g.id);
+        items.push({
+          chatId: g.id,
+          isGroup: true,
+          title: g.name,
+          subtitle: `${g.memberIds.length} 人 · ${last.text}`,
+          time: last.time,
+          avatar: { type: 'emoji', value: '👥', bg: '#5856D6' }
+        });
+      });
+
+      const filtered = items.filter(it => it.title.toLowerCase().includes(query));
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="p-8 text-center text-gray-400">
+            <div class="text-4xl mb-2">📭</div>
+            <p class="text-sm font-medium">目前沒有對話</p>
+            <p class="text-xs mt-1">點擊右上角「＋」輸入好友 ID 或建立群組吧！</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = '';
+      filtered.forEach(item => {
+        const isActive = item.chatId === activeChatId;
+        const row = document.createElement('button');
+        row.className = `w-full px-4 py-3 flex items-center gap-3 text-left transition ${isActive ? 'bg-ios-blue/10 dark:bg-ios-blueDark/20' : 'hover:bg-black/[0.03] dark:hover:bg-white/[0.04]'}`;
+        row.onclick = () => openChat(item.chatId);
+
+        const av = document.createElement('div');
+        av.className = 'w-12 h-12 rounded-full overflow-hidden flex items-center justify-center text-xl font-bold flex-shrink-0';
+        renderAvatarEl(av, item.avatar, item.title);
+
+        const info = document.createElement('div');
+        info.className = 'flex-1 min-w-0';
+        info.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-[15px] truncate">${escapeHtml(item.title)}</span>
+            <span class="text-[11px] text-gray-400 flex-shrink-0">${item.time}</span>
+          </div>
+          <p class="text-xs text-gray-500 dark:text-gray-400 truncate mt-0.5">${escapeHtml(item.subtitle)}</p>
+        `;
+        row.appendChild(av);
+        row.appendChild(info);
+        container.appendChild(row);
+      });
+    }
+
+    // -----------------------------------------
+    // 好友與群組邀請流程
+    // -----------------------------------------
+    function renderInvitesTab() {
+      // 1. 收到的邀請
+      const incEl = document.getElementById('incomingInvitesList');
+      const incFriends = db.friendRequests.filter(r => r.to === currentUser.id && r.status === 'pending');
+      const incGroups = db.groups.filter(g => g.pendingIds.includes(currentUser.id));
+
+      if (incFriends.length === 0 && incGroups.length === 0) {
+        incEl.innerHTML = `<div class="p-3.5 rounded-2xl bg-ios-grayBg dark:bg-ios-darkElevated text-xs text-gray-400 text-center">目前沒有待處理的邀請</div>`;
+      } else {
+        incEl.innerHTML = '';
+        incFriends.forEach(req => {
+          const sender = getUser(req.from);
+          if (!sender) return;
+          const card = document.createElement('div');
+          card.className = 'p-3 rounded-2xl bg-ios-grayBg dark:bg-ios-darkElevated flex items-center justify-between gap-2';
+          card.innerHTML = `
+            <div class="min-w-0">
+              <div class="font-semibold text-sm truncate">${escapeHtml(sender.nickname)}</div>
+              <div class="text-[11px] text-gray-500 font-mono">好友邀請 · ${sender.id}</div>
+            </div>
+            <div class="flex gap-1.5 flex-shrink-0">
+              <button onclick="respondFriendReq('${req.id}', true)" class="px-3 py-1.5 rounded-xl bg-ios-blue text-white text-xs font-semibold">接受</button>
+              <button onclick="respondFriendReq('${req.id}', false)" class="px-3 py-1.5 rounded-xl bg-black/10 dark:bg-white/10 text-xs font-semibold">拒絕</button>
+            </div>
+          `;
+          incEl.appendChild(card);
+        });
+        incGroups.forEach(g => {
+          const creator = getUser(g.creatorId);
+          const card = document.createElement('div');
+          card.className = 'p-3 rounded-2xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-between gap-2';
+          card.innerHTML = `
+            <div class="min-w-0">
+              <div class="font-semibold text-sm truncate">群組：${escapeHtml(g.name)}</div>
+              <div class="text-[11px] text-gray-500">由 ${creator ? escapeHtml(creator.nickname) : g.creatorId} 邀請</div>
+            </div>
+            <div class="flex gap-1.5 flex-shrink-0">
+              <button onclick="respondGroupInvite('${g.id}', true)" class="px-3 py-1.5 rounded-xl bg-ios-blue text-white text-xs font-semibold">加入</button>
+              <button onclick="respondGroupInvite('${g.id}', false)" class="px-3 py-1.5 rounded-xl bg-black/10 dark:bg-white/10 text-xs font-semibold">拒絕</button>
+            </div>
+          `;
+          incEl.appendChild(card);
+        });
+      }
+
+      // 2. 已送出（等待接受）
+      const outEl = document.getElementById('outgoingInvitesList');
+      const outFriends = db.friendRequests.filter(r => r.from === currentUser.id && r.status === 'pending');
+      const outGroups = db.groups.filter(g => g.creatorId === currentUser.id && g.pendingIds.length > 0);
+
+      if (outFriends.length === 0 && outGroups.length === 0) {
+        outEl.innerHTML = `<div class="p-3.5 rounded-2xl bg-ios-grayBg dark:bg-ios-darkElevated text-xs text-gray-400 text-center">沒有等待對方接受的邀請</div>`;
+      } else {
+        outEl.innerHTML = '';
+        outFriends.forEach(req => {
+          const target = getUser(req.to);
+          const card = document.createElement('div');
+          card.className = 'p-3 rounded-2xl bg-ios-grayBg dark:bg-ios-darkElevated flex items-center justify-between gap-2';
+          card.innerHTML = `
+            <div class="min-w-0">
+              <div class="font-semibold text-sm truncate">${target ? escapeHtml(target.nickname) : req.to}</div>
+              <div class="text-[11px] text-amber-600 dark:text-amber-400 font-medium">⏳ 等待對方接受好友邀請 (${req.to})</div>
+            </div>
+            <button onclick="simulateAcceptFriend('${req.id}')" class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[11px] font-semibold flex-shrink-0" title="方便單機測試">模擬接受</button>
+          `;
+          outEl.appendChild(card);
+        });
+        outGroups.forEach(g => {
+          const card = document.createElement('div');
+          card.className = 'p-3 rounded-2xl bg-ios-grayBg dark:bg-ios-darkElevated space-y-1.5';
+          card.innerHTML = `
+            <div class="flex items-center justify-between">
+              <span class="font-semibold text-sm">群組：${escapeHtml(g.name)}</span>
+              <span class="text-[11px] text-amber-600 dark:text-amber-400">待接受 ${g.pendingIds.length} 人</span>
+            </div>
+            <div class="text-[11px] text-gray-500 font-mono">等待 ID：${g.pendingIds.join(', ')}</div>
+            <button onclick="simulateAcceptAllGroup('${g.id}')" class="text-[11px] font-semibold text-ios-blue hover:underline">模擬全部成員接受</button>
+          `;
+          outEl.appendChild(card);
+        });
+      }
+
+      // 3. 我的好友名單
+      const fEl = document.getElementById('friendsList');
+      const friends = currentUser.friends || [];
+      if (friends.length === 0) {
+        fEl.innerHTML = `<div class="p-3.5 rounded-2xl bg-ios-grayBg dark:bg-ios-darkElevated text-xs text-gray-400 text-center">尚無好友，快輸入對方 ID 加好友吧</div>`;
+      } else {
+        fEl.innerHTML = '';
+        friends.forEach(fid => {
+          const u = getUser(fid);
+          if (!u) return;
+          const row = document.createElement('div');
+          row.className = 'p-3 rounded-2xl bg-ios-grayBg dark:bg-ios-darkElevated flex items-center justify-between';
+          row.innerHTML = `
+            <div>
+              <div class="font-semibold text-sm">${escapeHtml(u.nickname)}</div>
+              <div class="text-[11px] text-gray-500 font-mono">ID: ${u.id}</div>
+            </div>
+            <button onclick="openChat('${dmChatId(currentUser.id, u.id)}')" class="px-3 py-1.5 rounded-xl bg-ios-blue/15 text-ios-blue text-xs font-semibold">聊天</button>
+          `;
+          fEl.appendChild(row);
+        });
+      }
+    }
+
+    function openAddFriendModal() {
+      document.getElementById('friendIdInput').value = '';
+      openModal('addFriendModal');
+    }
+
+    function sendFriendRequest() {
+      const targetId = document.getElementById('friendIdInput').value.trim().toUpperCase();
+      if (!targetId) return showToast('請輸入對方 ID 碼', '⚠️');
+      if (targetId === currentUser.id) return showToast('不能加自己為好友喔', '⚠️');
+      const target = getUser(targetId);
+      if (!target) return showToast('找不到此 ID 碼的使用者', '⚠️');
+      if ((currentUser.friends || []).includes(targetId)) return showToast('你們已經是好友了', 'ℹ️');
+      const exists = db.friendRequests.some(r =>
+        r.status === 'pending' &&
+        ((r.from === currentUser.id && r.to === targetId) || (r.from === targetId && r.to === currentUser.id))
+      );
+      if (exists) return showToast('已經送出或收到邀請，請至「邀請 / 好友」查看', 'ℹ️');
+
+      db.friendRequests.push({
+        id: 'fr_' + Date.now(),
+        from: currentUser.id,
+        to: targetId,
+        status: 'pending'
+      });
+      saveDB();
+      closeModal('addFriendModal');
+      showToast(`已送出邀請給 ${target.nickname}，等待接受`, '📨');
+      renderAll();
+    }
+
+    function respondFriendReq(reqId, accept) {
+      const req = db.friendRequests.find(r => r.id === reqId);
+      if (!req) return;
+      req.status = accept ? 'accepted' : 'rejected';
+      if (accept) {
+        const a = getUser(req.from);
+        const b = getUser(req.to);
+        if (a && !a.friends.includes(b.id)) a.friends.push(b.id);
+        if (b && !b.friends.includes(a.id)) b.friends.push(a.id);
+        showToast('已成為好友，可以開始聊天了！', '🎉');
+      } else {
+        showToast('已拒絕邀請', '✓');
+      }
+      saveDB();
+      renderAll();
+    }
+
+    function simulateAcceptFriend(reqId) {
+      respondFriendReq(reqId, true);
+    }
+
+    function openCreateGroupModal() {
+      pendingGroupMemberIds = [];
+      document.getElementById('groupNameInput').value = '';
+      document.getElementById('groupMemberIdInput').value = '';
+      renderGroupMemberTags();
+      openModal('createGroupModal');
+    }
+
+    function addGroupMemberTag() {
+      const input = document.getElementById('groupMemberIdInput');
+      const id = input.value.trim().toUpperCase();
+      if (!id) return;
+      if (id === currentUser.id) return showToast('你已自動是群組成員', 'ℹ️');
+      if (!getUser(id)) return showToast('找不到此 ID 碼', '⚠️');
+      if (pendingGroupMemberIds.includes(id)) return showToast('此 ID 已在名單中', 'ℹ️');
+      pendingGroupMemberIds.push(id);
+      input.value = '';
+      renderGroupMemberTags();
+    }
+
+    function removeGroupMemberTag(id) {
+      pendingGroupMemberIds = pendingGroupMemberIds.filter(x => x !== id);
+      renderGroupMemberTags();
+    }
+
+    function renderGroupMemberTags() {
+      const wrap = document.getElementById('groupMemberTags');
+      if (pendingGroupMemberIds.length === 0) {
+        wrap.innerHTML = `<span class="text-xs text-gray-400 px-1 py-1">尚未加入任何成員 ID</span>`;
+        return;
+      }
+      wrap.innerHTML = pendingGroupMemberIds.map(id => {
+        const u = getUser(id);
+        return `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-ios-blue/15 text-ios-blue text-xs font-semibold">
+          ${u ? escapeHtml(u.nickname) : ''} (${id})
+          <button type="button" onclick="removeGroupMemberTag('${id}')" class="hover:text-red-500">✕</button>
+        </span>`;
+      }).join('');
+    }
+
+    function createGroup() {
+      const name = document.getElementById('groupNameInput').value.trim();
+      if (!name) return showToast('請輸入群組名稱', '⚠️');
+      if (pendingGroupMemberIds.length === 0) return showToast('請至少輸入一位成員 ID', '⚠️');
+
+      const gid = 'grp_' + Date.now();
+      db.groups.push({
+        id: gid,
+        name,
+        creatorId: currentUser.id,
+        memberIds: [currentUser.id],
+        pendingIds: [...pendingGroupMemberIds]
+      });
+      db.messages[gid] = [];
+      saveDB();
+      closeModal('createGroupModal');
+      showToast(`已建立群組「${name}」，等待受邀者接受`, '👥');
+      renderAll();
+      openChat(gid);
+    }
+
+    function respondGroupInvite(groupId, accept) {
+      const g = db.groups.find(x => x.id === groupId);
+      if (!g) return;
+      g.pendingIds = g.pendingIds.filter(id => id !== currentUser.id);
+      if (accept && !g.memberIds.includes(currentUser.id)) {
+        g.memberIds.push(currentUser.id);
+        showToast(`已加入群組「${g.name}」`, '🎉');
+      } else {
+        showToast('已拒絕群組邀請', '✓');
+      }
+      saveDB();
+      renderAll();
+    }
+
+    function simulateAcceptAllGroup(groupId) {
+      const g = db.groups.find(x => x.id === groupId);
+      if (!g) return;
+      g.pendingIds.forEach(id => {
+        if (!g.memberIds.includes(id)) g.memberIds.push(id);
+      });
+      g.pendingIds = [];
+      saveDB();
+      showToast('已模擬所有受邀成員加入群組', '🎉');
+      renderAll();
+    }
+
+    // -----------------------------------------
+    // 聊天室互動與多媒體訊息
+    // -----------------------------------------
+    function openChat(chatId) {
+      activeChatId = chatId;
+      document.getElementById('emptyChatState').classList.add('hidden');
+      document.getElementById('activeChatView').classList.remove('hidden');
+
+      // 手機版切換顯示聊天室
+      if (window.innerWidth < 768) {
+        document.getElementById('sidebarPanel').classList.add('hidden');
+        document.getElementById('chatRoomPanel').classList.remove('hidden');
+        document.getElementById('chatRoomPanel').classList.add('flex');
+      }
+
+      updateChatHeader();
+      renderChatList();
+      renderMessages();
+      document.getElementById('emojiPicker').classList.add('hidden');
+    }
+
+    function closeMobileChat() {
+      document.getElementById('sidebarPanel').classList.remove('hidden');
+      document.getElementById('chatRoomPanel').classList.add('hidden');
+      document.getElementById('chatRoomPanel').classList.remove('flex');
+    }
+
+    function updateChatHeader() {
+      if (!activeChatId) return;
+      const avEl = document.getElementById('chatHeaderAvatar');
+      const titleEl = document.getElementById('chatHeaderTitle');
+      const subEl = document.getElementById('chatHeaderSubtitle');
+
+      if (activeChatId.startsWith('grp_')) {
+        const g = db.groups.find(x => x.id === activeChatId);
+        if (!g) return;
+        renderAvatarEl(avEl, { type: 'emoji', value: '👥', bg: '#5856D6' }, g.name);
+        titleEl.textContent = g.name;
+        subEl.textContent = `${g.memberIds.length} 位成員` + (g.pendingIds.length ? ` · ${g.pendingIds.length} 人待接受` : '');
+      } else {
+        const ids = activeChatId.replace('dm_', '').split('_');
+        const fid = ids.find(x => x !== currentUser.id);
+        const f = getUser(fid);
+        if (!f) return;
+        renderAvatarEl(avEl, f.avatar, f.nickname);
+        titleEl.textContent = f.nickname;
+        subEl.textContent = `ID: ${f.id}`;
+      }
+    }
+
+    function renderMessages() {
+      const container = document.getElementById('messagesContainer');
+      const msgs = db.messages[activeChatId] || [];
+      container.innerHTML = '';
+
+      if (msgs.length === 0) {
+        container.innerHTML = `<div class="text-center text-xs text-gray-400 py-10">傳送第一則訊息開始聊天吧 👋</div>`;
+        return;
+      }
+
+      const isGroup = activeChatId.startsWith('grp_');
+
+      msgs.forEach(msg => {
+        const isMe = msg.senderId === currentUser.id;
+        const sender = getUser(msg.senderId);
+
+        const row = document.createElement('div');
+        row.className = `flex items-end gap-2 msg-anim ${isMe ? 'justify-end' : 'justify-start'}`;
+
+        if (!isMe) {
+          const av = document.createElement('div');
+          av.className = 'w-7 h-7 rounded-full overflow-hidden flex items-center justify-center text-xs font-bold flex-shrink-0 mb-0.5';
+          renderAvatarEl(av, sender ? sender.avatar : null, sender ? sender.nickname : '?');
+          row.appendChild(av);
+        }
+
+        const bubbleWrap = document.createElement('div');
+        bubbleWrap.className = `flex flex-col ${isMe ? 'items-end' : 'items-start'} max-w-[75%] sm:max-w-[68%]`;
+
+        if (isGroup && !isMe && sender) {
+          const nameTag = document.createElement('span');
+          nameTag.className = 'text-[10px] text-gray-500 mb-0.5 ml-1';
+          nameTag.textContent = sender.nickname;
+          bubbleWrap.appendChild(nameTag);
+        }
+
+        const bubble = document.createElement('div');
+        const baseColor = isMe
+          ? 'bg-ios-blue text-white rounded-[20px] rounded-br-[6px]'
+          : 'bg-ios-bubbleGray dark:bg-ios-darkBubbleGray text-gray-900 dark:text-gray-100 rounded-[20px] rounded-bl-[6px]';
+
+        if (msg.type === 'text') {
+          bubble.className = `${baseColor} px-3.5 py-2 text-[15px] leading-snug break-words shadow-sm`;
+          bubble.innerHTML = linkifyText(escapeHtml(msg.content), isMe);
+        } else if (msg.type === 'image') {
+          bubble.className = `overflow-hidden rounded-2xl shadow-sm cursor-pointer border border-black/5 dark:border-white/10`;
+          bubble.innerHTML = `<img src="${msg.content}" alt="圖片訊息" class="max-w-[240px] max-h-[260px] object-cover block" onclick="openLightbox('${msg.content}')" />`;
+        } else if (msg.type === 'video') {
+          bubble.className = `overflow-hidden rounded-2xl shadow-sm bg-black max-w-[260px]`;
+          bubble.innerHTML = `<video src="${msg.content}" controls playsinline class="w-full max-h-[240px] rounded-2xl"></video>`;
+        } else if (msg.type === 'link') {
+          bubble.className = `${isMe ? 'bg-ios-blue text-white' : 'bg-white dark:bg-ios-darkElevated text-gray-900 dark:text-white border border-black/10 dark:border-white/10'} rounded-2xl p-3 shadow-sm max-w-[260px]`;
+          bubble.innerHTML = `
+            <a href="${escapeHtml(msg.url)}" target="_blank" rel="noopener noreferrer" class="flex items-start gap-2.5">
+              <div class="w-9 h-9 rounded-xl ${isMe ? 'bg-white/20' : 'bg-ios-blue/10 text-ios-blue'} flex items-center justify-center flex-shrink-0 text-lg">🔗</div>
+              <div class="min-w-0">
+                <div class="font-semibold text-sm leading-tight truncate">${escapeHtml(msg.title || '網頁連結')}</div>
+                <div class="text-[11px] opacity-80 truncate mt-0.5">${escapeHtml(msg.url)}</div>
+              </div>
+            </a>
+          `;
+        }
+
+        const timeTag = document.createElement('span');
+        timeTag.className = 'text-[10px] text-gray-400 mt-0.5 mx-1';
+        timeTag.textContent = formatTime(msg.timestamp);
+
+        bubbleWrap.appendChild(bubble);
+        bubbleWrap.appendChild(timeTag);
+        row.appendChild(bubbleWrap);
+        container.appendChild(row);
+      });
+
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function linkifyText(html, isMe) {
+      const urlRegex = /(https?:\/\/[^\s]+)/g;
+      return html.replace(urlRegex, url =>
+        `<a href="${url}" target="_blank" rel="noopener noreferrer" class="underline ${isMe ? 'text-white' : 'text-ios-blue'}">${url}</a>`
+      );
+    }
+
+    function pushMessage(msgObj) {
+      if (!activeChatId) return;
+      if (!db.messages[activeChatId]) db.messages[activeChatId] = [];
+      db.messages[activeChatId].push({
+        id: 'm_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+        senderId: currentUser.id,
+        timestamp: Date.now(),
+        ...msgObj
+      });
+      saveDB();
+      renderMessages();
+      renderChatList();
+    }
+
+    function sendTextMessage() {
+      const input = document.getElementById('messageInput');
+      const text = input.value.trim();
+      if (!text) return;
+      pushMessage({ type: 'text', content: text });
+      input.value = '';
+      input.style.height = 'auto';
+      document.getElementById('emojiPicker').classList.add('hidden');
+    }
+
+    function handleMsgKeydown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendTextMessage();
+      }
+    }
+
+    function autoResizeTextarea(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 112) + 'px';
+    }
+
+    function toggleEmojiPicker() {
+      document.getElementById('emojiPicker').classList.toggle('hidden');
+    }
+
+    function handleImageUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        pushMessage({ type: 'image', content: ev.target.result });
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    }
+
+    function openVideoModal() {
+      document.getElementById('videoUrlInput').value = '';
+      openModal('videoModal');
+    }
+
+    function handleVideoUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.size > 4 * 1024 * 1024) {
+        showToast('本機示範模式建議影片小於 4MB，或改用影片連結', '⚠️');
+      }
+      const reader = new FileReader();
+      reader.onload = ev => {
+        pushMessage({ type: 'video', content: ev.target.result });
+        closeModal('videoModal');
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    }
+
+    function sendVideoUrl() {
+      const url = document.getElementById('videoUrlInput').value.trim();
+      if (!url) return showToast('請輸入影片連結', '⚠️');
+      pushMessage({ type: 'video', content: url });
+      closeModal('videoModal');
+    }
+
+    function openLinkModal() {
+      document.getElementById('linkTitleInput').value = '';
+      document.getElementById('linkUrlInput').value = '';
+      openModal('linkModal');
+    }
+
+    function sendLinkMessage() {
+      const title = document.getElementById('linkTitleInput').value.trim();
+      const url = document.getElementById('linkUrlInput').value.trim();
+      if (!url) return showToast('請輸入網址', '⚠️');
+      pushMessage({ type: 'link', title: title || url, url });
+      closeModal('linkModal');
+    }
+
+    function openLightbox(src) {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightbox').classList.remove('hidden');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.add('hidden');
+    }
+
+    function showChatInfo() {
+      const body = document.getElementById('chatInfoBody');
+      if (activeChatId.startsWith('grp_')) {
+        const g = db.groups.find(x => x.id === activeChatId);
+        if (!g) return;
+        const memberHtml = g.memberIds.map(id => {
+          const u = getUser(id);
+          return `<div class="flex items-center justify-between text-sm py-1"><span>${u ? escapeHtml(u.nickname) : id}</span><span class="font-mono text-xs text-gray-500">${id}</span></div>`;
+        }).join('');
+        const pendingHtml = g.pendingIds.length
+          ? `<div class="pt-2 border-t border-black/10 dark:border-white/10"><div class="text-xs text-amber-600 font-semibold mb-1">等待接受 (${g.pendingIds.length})</div><div class="font-mono text-xs text-gray-500">${g.pendingIds.join(', ')}</div></div>`
+          : '';
+        body.innerHTML = `<div class="font-semibold text-base">${escapeHtml(g.name)}</div><div class="text-xs text-gray-500">已加入成員</div>${memberHtml}${pendingHtml}`;
+      } else {
+        const fid = activeChatId.replace('dm_', '').split('_').find(x => x !== currentUser.id);
+        const f = getUser(fid);
+        body.innerHTML = f
+          ? `<div class="text-center py-2"><div class="font-bold text-lg">${escapeHtml(f.nickname)}</div><div class="font-mono text-sm text-gray-500 mt-1">ID: ${f.id}</div><button onclick="copyText('${f.id}', '已複製 ID')" class="mt-3 px-4 py-2 rounded-xl bg-ios-blue/15 text-ios-blue text-xs font-semibold">複製對方 ID</button></div>`
+          : '';
+      }
+      openModal('chatInfoModal');
+    }
+
+    // -----------------------------------------
+    // 個人設定與自訂頭像
+    // -----------------------------------------
+    function saveNickname() {
+      const name = document.getElementById('editNicknameInput').value.trim();
+      if (!name) return showToast('暱稱不能為空白', '⚠️');
+      currentUser.nickname = name;
+      saveDB();
+      renderAll();
+      showToast('已更新暱稱', '✓');
+    }
+
+    function openAvatarModal() {
+      const grid = document.getElementById('presetAvatarGrid');
+      grid.innerHTML = PRESET_AVATARS.map((p, idx) => `
+        <button type="button" onclick="selectPresetAvatar(${idx})" style="background:${p.bg}"
+          class="aspect-square rounded-2xl text-3xl flex items-center justify-center shadow-sm hover:scale-105 active:scale-95 transition">
+          ${p.emoji}
+        </button>
+      `).join('');
+      openModal('avatarModal');
+    }
+
+    function selectPresetAvatar(idx) {
+      const p = PRESET_AVATARS[idx];
+      currentUser.avatar = { type: 'emoji', value: p.emoji, bg: p.bg };
+      saveDB();
+      closeModal('avatarModal');
+      renderAll();
+      showToast('已更新頭像', '🎨');
+    }
+
+    function handleAvatarUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        currentUser.avatar = { type: 'image', value: ev.target.result, bg: '#007AFF' };
+        saveDB();
+        closeModal('avatarModal');
+        renderAll();
+        showToast('已上傳自訂頭像', '📷');
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    }
+
+    // -----------------------------------------
+    // Modal 輔助
+    // -----------------------------------------
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    // -----------------------------------------
+    // 啟動初始化
+    // -----------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      loadDB();
+      applyTheme(localStorage.getItem(THEME_KEY) || 'light');
+
+      // 填充 Emoji 面板
+      const eGrid = document.getElementById('emojiGrid');
+      eGrid.innerHTML = EMOJIS.map(em =>
+        `<button type="button" onclick="const inp=document.getElementById('messageInput');inp.value+='${em}';inp.focus();" class="p-1 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition">${em}</button>`
+      ).join('');
+
+      // 檢查是否已有登入工作階段
+      const savedId = localStorage.getItem(SESSION_KEY);
+      const user = savedId ? getUser(savedId) : null;
+      if (user) {
+        loginSuccess(user);
+      } else {
+        regenerateAuthId();
+        document.getElementById('authScreen').classList.remove('hidden');
+      }
+    });
+  </script>
+</body>
+</html>
